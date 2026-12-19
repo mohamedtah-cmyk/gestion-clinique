@@ -1,0 +1,91 @@
+<app-barre-nav />
+
+<main class="mx-auto max-w-6xl px-4 py-10">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-display text-4xl font-semibold tracking-tight">Patients</h1>
+      <p class="mt-1 text-slate-600">
+        @if (!chargement()) {
+          {{ patients().length }} dossier{{ patients().length > 1 ? 's' : '' }} enregistré{{ patients().length > 1 ? 's' : '' }}
+        }
+      </p>
+    </div>
+    <a routerLink="/patients/nouveau" class="rounded-lg bg-bleu px-4 py-2.5 font-bold text-white hover:bg-bleu-fonce">Nouveau patient</a>
+  </div>
+
+  <div class="relative mb-6 max-w-md">
+    <svg aria-hidden="true" viewBox="0 0 20 20" class="pointer-events-none absolute top-1/2 left-3 size-5 -translate-y-1/2 text-slate-400">
+      <path fill="currentColor" d="M8.5 3a5.5 5.5 0 1 0 3.3 9.9l3.6 3.6 1.1-1.1-3.6-3.6A5.5 5.5 0 0 0 8.5 3Zm0 1.5a4 4 0 1 1 0 8 4 4 0 0 1 0-8Z" />
+    </svg>
+    <input type="search" aria-label="Rechercher un patient" placeholder="Rechercher par nom ou téléphone"
+           class="w-full rounded-lg border border-trait bg-white py-2.5 pr-3 pl-10 placeholder:text-slate-400 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+           [value]="recherche()" (input)="recherche.set($any($event.target).value)" />
+  </div>
+
+  @if (erreur()) {
+    <p class="mb-6 rounded-lg border border-annule/30 bg-annule/5 px-4 py-3 text-annule">{{ erreur() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="py-12 text-center text-slate-500">Chargement des patients…</p>
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-trait bg-white">
+      <table class="min-w-full text-left">
+        <thead class="border-b border-trait text-sm text-slate-500">
+          <tr>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('nom')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('nom')">Nom {{ fleche('nom') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('age')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('age')">Âge {{ fleche('age') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('telephone')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('telephone')">Téléphone {{ fleche('telephone') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal">Groupe</th>
+            <th class="px-5 py-3 font-normal">Allergies</th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('rdv')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('rdv')">Rendez-vous {{ fleche('rdv') }}</button>
+            </th>
+            <th class="px-5 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-trait">
+          @for (p of patientsFiltres(); track p.id) {
+            <tr class="hover:bg-papier">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <a class="font-bold hover:text-bleu hover:underline" [routerLink]="['/patients', p.id]">{{ p.nom }}</a>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap font-display tabular-nums">{{ age(p.dateNaissance) }} ans</td>
+              <td class="px-5 py-4 whitespace-nowrap font-display tabular-nums">{{ p.telephone }}</td>
+              <td class="px-5 py-4 font-display">{{ p.groupeSanguin || '–' }}</td>
+              <td class="px-5 py-4">
+                @if (aUneAllergie(p)) {
+                  <span class="font-bold text-annule">{{ p.allergies }}</span>
+                } @else {
+                  <span class="text-slate-400">Aucune</span>
+                }
+              </td>
+              <td class="px-5 py-4 font-display tabular-nums">{{ nbRdvParPatient()[p.id] ?? 0 }}</td>
+              <td class="px-5 py-4 text-right whitespace-nowrap text-sm">
+                <a class="rounded-md px-2 py-1 font-bold text-bleu hover:bg-bleu-pale" routerLink="/rendez-vous/nouveau" [queryParams]="{ patientId: p.id }">Prendre RDV</a>
+                <a class="rounded-md px-2 py-1 text-slate-600 hover:bg-papier hover:text-encre" [routerLink]="['/patients', p.id, 'modifier']">Modifier</a>
+                <button class="rounded-md px-2 py-1 text-annule hover:bg-annule/5" (click)="supprimer(p)">Supprimer</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="7" class="px-5 py-12 text-center text-slate-600">
+                @if (recherche()) {
+                  Aucun patient ne correspond à « {{ recherche() }} ».
+                } @else {
+                  Aucun patient enregistré. <a routerLink="/patients/nouveau" class="font-bold text-bleu hover:underline">Enregistrer le premier patient</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>

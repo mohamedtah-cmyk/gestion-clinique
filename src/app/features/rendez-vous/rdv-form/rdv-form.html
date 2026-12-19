@@ -1,0 +1,140 @@
+<app-barre-nav />
+
+<main class="mx-auto max-w-3xl px-4 py-10">
+  <a class="mb-6 inline-block text-sm text-slate-600 hover:text-bleu" routerLink="/rendez-vous">&larr; Tous les rendez-vous</a>
+  <h1 class="mb-8 font-display text-4xl font-semibold tracking-tight">{{ rdvId ? 'Modifier le rendez-vous' : 'Nouveau rendez-vous' }}</h1>
+
+  @if (erreur()) {
+    <p class="mb-6 rounded-lg border border-annule/30 bg-annule/5 px-4 py-3 text-annule" role="alert">{{ erreur() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate class="rounded-2xl border border-trait bg-white">
+    <!-- Qui -->
+    <fieldset class="space-y-5 p-6 sm:p-8">
+      <legend class="float-left mb-5 w-full font-display text-xl font-semibold">Patient et médecin</legend>
+
+      <div class="clear-left">
+        <label class="mb-1.5 block font-bold" for="patientId">Patient</label>
+        <select id="patientId" formControlName="patientId" [attr.aria-invalid]="invalide('patientId')"
+                class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                [class.border-trait]="!invalide('patientId')" [class.border-annule]="invalide('patientId')">
+          <option [ngValue]="0" disabled>Choisir un patient</option>
+          @for (p of patients(); track p.id) {
+            <option [ngValue]="p.id">{{ p.nom }} ({{ p.telephone }})</option>
+          }
+        </select>
+        @if (invalide('patientId')) {
+          <p class="mt-1.5 text-sm text-annule">Choisissez le patient concerné.</p>
+        }
+        <p class="mt-1.5 text-sm text-slate-600">
+          Pas encore de dossier ? <a class="font-bold text-bleu hover:underline" routerLink="/patients/nouveau">Enregistrer le patient</a>
+        </p>
+      </div>
+
+      <div>
+        <label class="mb-1.5 block font-bold" for="medecinId">Médecin</label>
+        <select id="medecinId" formControlName="medecinId" [attr.aria-invalid]="invalide('medecinId')"
+                class="w-full rounded-lg border bg-white px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                [class.border-trait]="!invalide('medecinId')" [class.border-annule]="invalide('medecinId')">
+          <option [ngValue]="0" disabled>Choisir un médecin</option>
+          @for (m of medecins(); track m.id) {
+            <option [ngValue]="m.id">{{ m.nom }}, {{ m.specialite }}</option>
+          }
+        </select>
+        @if (invalide('medecinId')) {
+          <p class="mt-1.5 text-sm text-annule">Choisissez le médecin qui recevra le patient.</p>
+        }
+        @if (medecinSelectionne()?.horaireDebut && medecinSelectionne()?.horaireFin) {
+          <p class="mt-1.5 text-sm text-slate-600">Consulte de <span class="font-display">{{ medecinSelectionne()?.horaireDebut }}</span> à <span class="font-display">{{ medecinSelectionne()?.horaireFin }}</span>.</p>
+        }
+      </div>
+    </fieldset>
+
+    <!-- Quand -->
+    <fieldset class="space-y-5 border-t border-trait p-6 sm:p-8">
+      <legend class="float-left mb-5 w-full font-display text-xl font-semibold">Date et heure</legend>
+
+      <div class="clear-left grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block font-bold" for="date">Date</label>
+          <input id="date" type="date" formControlName="date" [min]="rdvId ? null : aujourdhui" [attr.aria-invalid]="invalide('date')"
+                 class="w-full rounded-lg border px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                 [class.border-trait]="!invalide('date')" [class.border-annule]="invalide('date')" />
+          @if (invalide('date')) {
+            <p class="mt-1.5 text-sm text-annule">Indiquez la date du rendez-vous.</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1.5 block font-bold" for="heure">Heure</label>
+          <input id="heure" type="time" step="900" formControlName="heure" [attr.aria-invalid]="invalide('heure')"
+                 class="w-full rounded-lg border px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                 [class.border-trait]="!invalide('heure')" [class.border-annule]="invalide('heure')" />
+          @if (invalide('heure')) {
+            <p class="mt-1.5 text-sm text-annule">Choisissez un créneau ou saisissez l’heure.</p>
+          }
+        </div>
+      </div>
+
+      @if (creneaux().length) {
+        <div id="creneaux" class="rounded-xl bg-papier p-4">
+          <p class="mb-3 text-sm" [class.text-annule]="nbCreneauxLibres() === 0" [class.text-slate-600]="nbCreneauxLibres() > 0">
+            @if (nbCreneauxLibres() === 0) {
+              Plus aucun créneau libre ce jour-là. Choisissez une autre date.
+            } @else {
+              <span class="font-display font-semibold tabular-nums">{{ nbCreneauxLibres() }}</span> créneaux libres sur {{ creneaux().length }}. Cliquez sur une heure pour la choisir.
+            }
+          </p>
+          @for (d of demiJournees(); track d.libelle) {
+            <div class="mb-3 flex gap-3 last:mb-0">
+              <span class="w-20 shrink-0 pt-1.5 text-sm text-slate-500">{{ d.libelle }}</span>
+              <div class="flex flex-wrap gap-1.5">
+                @for (c of d.creneaux; track c.heure) {
+                  <button type="button" (click)="choisirCreneau(c)" [disabled]="c.etat !== 'libre'" [title]="infoCreneau[c.etat]"
+                          [attr.aria-pressed]="c.etat === 'libre' ? valeursHeure() === c.heure : null"
+                          class="w-16 rounded-md py-1.5 font-display text-sm tabular-nums ring-1 ring-inset {{ classeCreneau(c) }}">
+                    {{ c.heure }}
+                  </button>
+                }
+              </div>
+            </div>
+          }
+          <p class="mt-3 text-xs text-slate-500">Les heures barrées sont déjà réservées, les heures pâles sont passées.</p>
+        </div>
+      }
+    </fieldset>
+
+    <!-- Pourquoi -->
+    <fieldset class="space-y-5 border-t border-trait p-6 sm:p-8">
+      <legend class="float-left mb-5 w-full font-display text-xl font-semibold">Motif</legend>
+      <div class="clear-left">
+        <label class="mb-1.5 block font-bold" for="motif">Motif de la consultation</label>
+        <textarea id="motif" rows="3" formControlName="motif" placeholder="Ex. : douleurs thoraciques, contrôle annuel" [attr.aria-invalid]="invalide('motif')"
+                  class="w-full rounded-lg border px-3 py-2.5 placeholder:text-slate-400 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                  [class.border-trait]="!invalide('motif')" [class.border-annule]="invalide('motif')"></textarea>
+        @if (invalide('motif')) {
+          <p class="mt-1.5 text-sm text-annule">Décrivez le motif en quelques mots (3 caractères minimum).</p>
+        }
+      </div>
+
+      @if (rdvId) {
+        <div>
+          <label class="mb-1.5 block font-bold" for="statut">Statut</label>
+          <select id="statut" formControlName="statut"
+                  class="w-full rounded-lg border border-trait bg-white px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none sm:w-1/2">
+            @for (s of listeStatuts; track s) {
+              <option [ngValue]="s">{{ statuts[s].libelle }}</option>
+            }
+          </select>
+        </div>
+      }
+    </fieldset>
+
+    <div class="flex flex-wrap justify-end gap-3 rounded-b-2xl border-t border-trait bg-papier/60 px-6 py-4 sm:px-8">
+      <a routerLink="/rendez-vous" class="rounded-lg px-4 py-2.5 font-bold text-slate-600 hover:text-encre">Annuler</a>
+      <button type="submit" [disabled]="envoi()"
+              class="rounded-lg bg-bleu px-5 py-2.5 font-bold text-white hover:bg-bleu-fonce disabled:cursor-not-allowed disabled:opacity-60">
+        {{ envoi() ? 'Enregistrement…' : rdvId ? 'Enregistrer les modifications' : 'Réserver le rendez-vous' }}
+      </button>
+    </div>
+  </form>
+</main>
