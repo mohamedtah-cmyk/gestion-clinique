@@ -1,0 +1,37 @@
+<nav class="navbar navbar-expand-lg navbar-dark bg-primary">
+  <div class="container">
+    <a class="navbar-brand" routerLink="/">Clinique</a>
+
+    <ul class="navbar-nav me-auto">
+      <li class="nav-item">
+        <a class="nav-link" routerLink="/" routerLinkActive="active" [routerLinkActiveOptions]="{ exact: true }">Accueil</a>
+      </li>
+
+      @if (auth.hasRole('admin')) {
+        <li class="nav-item"><a class="nav-link" routerLink="/medecins" routerLinkActive="active">Médecins</a></li>
+      }
+      @if (auth.hasRole('admin', 'medecin')) {
+        <li class="nav-item"><a class="nav-link" routerLink="/patients" routerLinkActive="active">Patients</a></li>
+      }
+      @if (auth.isLoggedIn()) {
+        <li class="nav-item"><a class="nav-link" routerLink="/rendez-vous" routerLinkActive="active">Rendez-vous</a></li>
+      }
+      @if (auth.hasRole('medecin')) {
+        <li class="nav-item"><a class="nav-link" routerLink="/agenda" routerLinkActive="active">Agenda</a></li>
+      }
+      @if (auth.isLoggedIn()) {
+        <li class="nav-item"><a class="nav-link" routerLink="/dashboard" routerLinkActive="active">Dashboard</a></li>
+      }
+    </ul>
+
+    <ul class="navbar-nav align-items-center">
+      @if (auth.currentUser(); as user) {
+        <li class="nav-item"><span class="navbar-text me-3">{{ user.nom }} ({{ user.role }})</span></li>
+        <li class="nav-item"><button class="btn btn-outline-light btn-sm" (click)="auth.logout()">Déconnexion</button></li>
+      } @else {
+        <li class="nav-item"><a class="nav-link" routerLink="/login">Connexion</a></li>
+        <li class="nav-item"><a class="nav-link" routerLink="/register">Inscription</a></li>
+      }
+    </ul>
+  </div>
+</nav>
