@@ -1,0 +1,127 @@
+<app-barre-nav />
+
+<main class="mx-auto max-w-6xl px-4 py-10">
+  <div class="mb-8 flex flex-wrap items-end justify-between gap-4">
+    <div>
+      <h1 class="font-display text-4xl font-semibold tracking-tight">Rendez-vous</h1>
+      <p class="mt-1 text-slate-600">
+        @if (!chargement()) {
+          {{ rdvsFiltres().length }} affiché{{ rdvsFiltres().length > 1 ? 's' : '' }} sur {{ rdvs().length }}
+        }
+      </p>
+    </div>
+  </div>
+
+  <!-- Filtres : statut (avec effectifs) et date -->
+  <div class="mb-6 flex flex-wrap items-center gap-x-6 gap-y-3">
+    <div class="flex flex-wrap rounded-lg border border-trait bg-white p-1" role="group" aria-label="Filtrer par statut">
+      <button type="button" (click)="setFiltreStatut('')" [attr.aria-pressed]="filtreStatut() === ''"
+              class="rounded-md px-3 py-1.5 text-sm"
+              [class.bg-encre]="filtreStatut() === ''" [class.text-white]="filtreStatut() === ''"
+              [class.text-slate-600]="filtreStatut() !== ''">
+        Tous <span class="ml-1 font-display tabular-nums">{{ rdvs().length }}</span>
+      </button>
+      @for (s of listeStatuts; track s) {
+        <button type="button" (click)="setFiltreStatut(filtreStatut() === s ? '' : s)" [attr.aria-pressed]="filtreStatut() === s"
+                class="flex items-center gap-1.5 rounded-md px-3 py-1.5 text-sm"
+                [class.bg-encre]="filtreStatut() === s" [class.text-white]="filtreStatut() === s"
+                [class.text-slate-600]="filtreStatut() !== s">
+          <span class="size-2 rounded-full {{ statuts[s].point }}"></span>
+          {{ statuts[s].libelle }}
+          <span class="font-display tabular-nums">{{ compteurs()[s] }}</span>
+        </button>
+      }
+    </div>
+
+    <div class="flex items-center gap-2">
+      <label for="filtre-date" class="text-sm text-slate-600">Date</label>
+      <input id="filtre-date" type="date" [value]="filtreDate()" (input)="filtreDate.set($any($event.target).value)"
+             class="rounded-lg border border-trait bg-white px-3 py-1.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none" />
+    </div>
+
+    @if (filtreStatut() || filtreDate()) {
+      <button type="button" (click)="reinitialiserFiltres()" class="text-sm font-bold text-bleu hover:underline">Effacer les filtres</button>
+    }
+  </div>
+
+  @if (erreur()) {
+    <p class="mb-6 rounded-lg border border-annule/30 bg-annule/5 px-4 py-3 text-annule" role="alert">{{ erreur() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="py-12 text-center text-slate-500">Chargement des rendez-vous…</p>
+  } @else {
+    <div class="overflow-x-auto rounded-xl border border-trait bg-white">
+      <table class="min-w-full text-left">
+        <thead class="border-b border-trait text-sm text-slate-500">
+          <tr>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('date')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('date')">Date {{ fleche('date') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('patient')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('patient')">Patient {{ fleche('patient') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('medecin')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('medecin')">Médecin {{ fleche('medecin') }}</button>
+            </th>
+            <th class="px-5 py-3 font-normal">Motif</th>
+            <th class="px-5 py-3 font-normal" [attr.aria-sort]="ariaSort('statut')">
+              <button type="button" class="whitespace-nowrap hover:text-encre" (click)="trier('statut')">Statut {{ fleche('statut') }}</button>
+            </th>
+            <th class="px-5 py-3"><span class="sr-only">Actions</span></th>
+          </tr>
+        </thead>
+        <tbody class="divide-y divide-trait">
+          @for (r of rdvsFiltres(); track r.id) {
+            <tr class="hover:bg-papier" [class.text-slate-500]="r.statut === 'annule' || r.statut === 'termine'">
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span class="font-display first-letter:uppercase">{{ dateCourte(r.date) }}</span>
+                <span class="ml-2 font-display text-slate-500 tabular-nums">{{ r.heure }}</span>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <a class="font-bold hover:text-bleu hover:underline" [routerLink]="['/patients', r.patientId]">{{ nomPatient(r.patientId) }}</a>
+              </td>
+              <td class="px-5 py-4 whitespace-nowrap">
+                {{ medecin(r.medecinId)?.nom ?? 'Médecin n° ' + r.medecinId }}
+                @if (medecin(r.medecinId); as m) {
+                  <div class="text-sm text-slate-500">{{ m.specialite }}</div>
+                }
+              </td>
+              <td class="px-5 py-4" [class.line-through]="r.statut === 'annule'">{{ r.motif }}</td>
+              <td class="px-5 py-4 whitespace-nowrap">
+                <span class="flex items-center gap-1.5 text-sm {{ statuts[r.statut].classe }}">
+                  <span class="size-2 rounded-full {{ statuts[r.statut].point }}"></span>{{ statuts[r.statut].libelle }}
+                </span>
+              </td>
+              <td class="px-5 py-4 text-right whitespace-nowrap text-sm">
+                @if (r.statut === 'en_attente') {
+                  <button class="rounded-md px-2 py-1 font-bold text-bleu hover:bg-bleu-pale" (click)="changerStatut(r, 'confirme')">Confirmer</button>
+                }
+                @if (peutTerminer(r)) {
+                  <button class="rounded-md px-2 py-1 font-bold text-bleu hover:bg-bleu-pale" (click)="changerStatut(r, 'termine')">Terminer</button>
+                }
+                @if (r.statut === 'en_attente' || r.statut === 'confirme') {
+                  <a class="rounded-md px-2 py-1 text-slate-600 hover:bg-papier hover:text-encre" [routerLink]="['/rendez-vous', r.id, 'modifier']">Modifier</a>
+                  <button class="rounded-md px-2 py-1 text-annule hover:bg-annule/5" (click)="changerStatut(r, 'annule')">Annuler</button>
+                }
+                <button class="rounded-md px-2 py-1 text-slate-500 hover:bg-annule/5 hover:text-annule" (click)="supprimer(r)">Supprimer</button>
+              </td>
+            </tr>
+          } @empty {
+            <tr>
+              <td colspan="6" class="px-5 py-12 text-center text-slate-600">
+                @if (filtreStatut() || filtreDate()) {
+                  Aucun rendez-vous ne correspond à ces filtres.
+                  <button type="button" (click)="reinitialiserFiltres()" class="font-bold text-bleu hover:underline">Effacer les filtres</button>
+                } @else {
+                  Aucun rendez-vous pour l’instant.
+                  <a routerLink="/rendez-vous/nouveau" class="font-bold text-bleu hover:underline">Planifier le premier</a>
+                }
+              </td>
+            </tr>
+          }
+        </tbody>
+      </table>
+    </div>
+  }
+</main>
