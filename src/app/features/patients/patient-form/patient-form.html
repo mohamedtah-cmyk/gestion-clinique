@@ -1,0 +1,78 @@
+<app-barre-nav />
+
+<main class="mx-auto max-w-3xl px-4 py-10">
+  <a class="mb-6 inline-block text-sm text-slate-600 hover:text-bleu" routerLink="/patients">&larr; Tous les patients</a>
+  <h1 class="mb-8 font-display text-4xl font-semibold tracking-tight">{{ patientId ? 'Modifier le dossier' : 'Nouveau patient' }}</h1>
+
+  @if (erreur()) {
+    <p class="mb-6 rounded-lg border border-annule/30 bg-annule/5 px-4 py-3 text-annule" role="alert">{{ erreur() }}</p>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="enregistrer()" novalidate class="rounded-2xl border border-trait bg-white">
+    <fieldset class="space-y-5 p-6 sm:p-8">
+      <legend class="float-left mb-5 w-full font-display text-xl font-semibold">Identité</legend>
+
+      <div class="clear-left">
+        <label class="mb-1.5 block font-bold" for="nom">Nom complet</label>
+        <input id="nom" formControlName="nom" autocomplete="name"
+               class="w-full rounded-lg border px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+               [class.border-trait]="!invalide('nom')" [class.border-annule]="invalide('nom')" [attr.aria-invalid]="invalide('nom')" />
+        @if (invalide('nom')) {
+          <p class="mt-1.5 text-sm text-annule">Saisissez le nom complet (3 caractères minimum).</p>
+        }
+      </div>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block font-bold" for="dateNaissance">Date de naissance</label>
+          <input id="dateNaissance" type="date" formControlName="dateNaissance" [max]="aujourdhui"
+                 class="w-full rounded-lg border px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                 [class.border-trait]="!invalide('dateNaissance')" [class.border-annule]="invalide('dateNaissance')" [attr.aria-invalid]="invalide('dateNaissance')" />
+          @if (invalide('dateNaissance')) {
+            <p class="mt-1.5 text-sm text-annule">Indiquez la date de naissance.</p>
+          }
+        </div>
+        <div>
+          <label class="mb-1.5 block font-bold" for="telephone">Téléphone</label>
+          <input id="telephone" formControlName="telephone" inputmode="numeric" placeholder="8 chiffres"
+                 class="w-full rounded-lg border px-3 py-2.5 placeholder:text-slate-400 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none"
+                 [class.border-trait]="!invalide('telephone')" [class.border-annule]="invalide('telephone')" [attr.aria-invalid]="invalide('telephone')" />
+          @if (invalide('telephone')) {
+            <p class="mt-1.5 text-sm text-annule">Le numéro doit contenir exactement 8 chiffres.</p>
+          }
+        </div>
+      </div>
+    </fieldset>
+
+    <fieldset class="space-y-5 border-t border-trait p-6 sm:p-8">
+      <legend class="float-left mb-1 w-full font-display text-xl font-semibold">Informations médicales</legend>
+      <p class="clear-left text-slate-600">Facultatif, mais utile au médecin lors de la consultation.</p>
+
+      <div class="grid gap-5 sm:grid-cols-2">
+        <div>
+          <label class="mb-1.5 block font-bold" for="groupeSanguin">Groupe sanguin</label>
+          <select id="groupeSanguin" formControlName="groupeSanguin"
+                  class="w-full rounded-lg border border-trait bg-white px-3 py-2.5 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none">
+            <option value="">Non renseigné</option>
+            @for (g of groupesSanguins; track g) {
+              <option [value]="g">{{ g }}</option>
+            }
+          </select>
+        </div>
+        <div>
+          <label class="mb-1.5 block font-bold" for="allergies">Allergies</label>
+          <input id="allergies" formControlName="allergies" placeholder="Ex. : pénicilline"
+                 class="w-full rounded-lg border border-trait px-3 py-2.5 placeholder:text-slate-400 focus:border-bleu focus:ring-2 focus:ring-bleu/20 focus:outline-none" />
+        </div>
+      </div>
+    </fieldset>
+
+    <div class="flex flex-wrap justify-end gap-3 rounded-b-2xl border-t border-trait bg-papier/60 px-6 py-4 sm:px-8">
+      <a routerLink="/patients" class="rounded-lg px-4 py-2.5 font-bold text-slate-600 hover:text-encre">Annuler</a>
+      <button type="submit" [disabled]="envoi()"
+              class="rounded-lg bg-bleu px-5 py-2.5 font-bold text-white hover:bg-bleu-fonce disabled:cursor-not-allowed disabled:opacity-60">
+        {{ envoi() ? 'Enregistrement…' : patientId ? 'Enregistrer les modifications' : 'Enregistrer le patient' }}
+      </button>
+    </div>
+  </form>
+</main>

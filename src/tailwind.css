@@ -1,0 +1,36 @@
+@import "tailwindcss";
+
+/* Polices hébergées localement (paquets @fontsource), pas d'appel réseau. */
+@import "@fontsource/atkinson-hyperlegible/400.css";
+@import "@fontsource/atkinson-hyperlegible/700.css";
+@import "@fontsource-variable/bricolage-grotesque/index.css";
+
+/*
+ * Jetons de design de l'application.
+ * Bleu hospitalier : couleur d'action principale (contraste 6,3:1 sur blanc).
+ */
+@theme {
+  --font-sans: "Atkinson Hyperlegible", ui-sans-serif, system-ui, sans-serif;
+  --font-display: "Bricolage Grotesque Variable", ui-sans-serif, system-ui, sans-serif;
+
+  --color-papier: #f5f7fa;
+  --color-encre: #172033;
+  --color-bleu: #1d5fa8;
+  --color-bleu-fonce: #164a85;
+  --color-bleu-pale: #e4eef8;
+  --color-trait: #d6dde6;
+  --color-attente: #a15c07;
+  --color-annule: #b42340;
+}
+
+@layer base {
+  body {
+    @apply bg-papier font-sans text-encre antialiased;
+  }
+
+  /* Focus clavier toujours visible */
+  :focus-visible {
+    outline: 2px solid var(--color-bleu);
+    outline-offset: 2px;
+  }
+}

@@ -18,9 +18,14 @@
     "@angular/forms": "^22.3.0",
     "@angular/platform-browser": "^22.3.0",
     "@angular/router": "^22.3.0",
+    "@fontsource-variable/bricolage-grotesque": "^5.3.2",
+    "@fontsource/atkinson-hyperlegible": "^5.3.1",
+    "@tailwindcss/postcss": "^4.3.5",
     "bootstrap": "^5.3.9",
     "chart.js": "^4.6.3",
+    "postcss": "^8.5.35",
     "rxjs": "~7.8.0",
+    "tailwindcss": "^4.3.5",
     "tslib": "^2.3.0"
   },
   "devDependencies": {

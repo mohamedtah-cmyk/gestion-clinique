@@ -1,15 +1,68 @@
 {
   "utilisateurs": [
-    { "id": 1, "nom": "Admin", "email": "admin@clinique.tn", "password": "admin123", "role": "admin" },
-    { "id": 2, "nom": "Dr Ahmed Ben Ali", "email": "ahmed@clinique.tn", "password": "medecin123", "role": "medecin" },
-    { "id": 3, "nom": "Sara Trabelsi", "email": "sara@mail.com", "password": "patient123", "role": "patient" }
+    {
+      "id": 1,
+      "nom": "Admin",
+      "email": "admin@clinique.tn",
+      "password": "admin123",
+      "role": "admin"
+    },
+    {
+      "id": 2,
+      "nom": "Dr Ahmed Ben Ali",
+      "email": "ahmed@clinique.tn",
+      "password": "medecin123",
+      "role": "medecin"
+    },
+    {
+      "id": 3,
+      "nom": "Sara Trabelsi",
+      "email": "sara@mail.com",
+      "password": "patient123",
+      "role": "patient"
+    }
   ],
   "medecins": [
-    { "id": 1, "userId": 2, "nom": "Dr Ahmed Ben Ali", "specialite": "Cardiologie", "telephone": "20123456", "horaireDebut": "09:00", "horaireFin": "17:00" }
+    {
+      "id": 1,
+      "userId": 2,
+      "nom": "Dr Ahmed Ben Ali",
+      "specialite": "Cardiologie",
+      "telephone": "20123456",
+      "horaireDebut": "09:00",
+      "horaireFin": "17:00"
+    }
   ],
   "patients": [
-    { "id": 1, "userId": 3, "nom": "Sara Trabelsi", "dateNaissance": "1998-05-12", "telephone": "55123456", "groupeSanguin": "A+", "allergies": "Aucune" }
+    {
+      "id": 1,
+      "userId": 3,
+      "nom": "Sarah amdouni",
+      "dateNaissance": "1998-05-12",
+      "telephone": "55123456",
+      "groupeSanguin": "A+",
+      "allergies": "Aucune"
+    }
   ],
-  "rendezvous": [],
+  "rendezvous": [
+    {
+      "patientId": 1,
+      "medecinId": 1,
+      "date": "2026-12-21",
+      "heure": "09:15",
+      "motif": "bbbbbbbbbbbbb",
+      "statut": "en_attente",
+      "id": 1
+    },
+    {
+      "patientId": 1,
+      "medecinId": 1,
+      "date": "2026-12-21",
+      "heure": "09:45",
+      "motif": "kkkkkkkkkkkkkk",
+      "statut": "en_attente",
+      "id": 2
+    }
+  ],
   "consultations": []
 }

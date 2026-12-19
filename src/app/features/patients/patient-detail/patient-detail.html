@@ -1,0 +1,109 @@
+<app-barre-nav />
+
+<main class="mx-auto max-w-6xl px-4 py-10">
+  <a class="mb-6 inline-block text-sm text-slate-600 hover:text-bleu" routerLink="/patients">&larr; Tous les patients</a>
+
+  @if (erreur()) {
+    <p class="rounded-lg border border-annule/30 bg-annule/5 px-4 py-3 text-annule">{{ erreur() }}</p>
+  }
+
+  @if (chargement()) {
+    <p class="py-12 text-center text-slate-500">Chargement du dossier…</p>
+  } @else if (patient(); as p) {
+    <!-- Identité -->
+    <div class="flex flex-wrap items-start justify-between gap-6 border-b border-trait pb-8">
+      <div>
+        <h1 class="font-display text-5xl leading-none font-semibold tracking-tight">{{ p.nom }}</h1>
+        <dl class="mt-5 flex flex-wrap gap-x-10 gap-y-3">
+          <div>
+            <dt class="text-sm text-slate-500">Âge</dt>
+            <dd class="font-display text-lg">{{ age(p.dateNaissance) }} ans <span class="text-slate-500">(né·e le {{ dateNaissance(p.dateNaissance) }})</span></dd>
+          </div>
+          <div>
+            <dt class="text-sm text-slate-500">Téléphone</dt>
+            <dd class="font-display text-lg tabular-nums">{{ p.telephone }}</dd>
+          </div>
+          <div>
+            <dt class="text-sm text-slate-500">Groupe sanguin</dt>
+            <dd class="font-display text-lg">{{ p.groupeSanguin || 'Non renseigné' }}</dd>
+          </div>
+        </dl>
+      </div>
+      <div class="flex flex-wrap gap-2">
+        <a routerLink="/rendez-vous/nouveau" [queryParams]="{ patientId: p.id }"
+           class="rounded-lg bg-bleu px-4 py-2.5 font-bold text-white hover:bg-bleu-fonce">Prendre rendez-vous</a>
+        <a [routerLink]="['/patients', p.id, 'modifier']"
+           class="rounded-lg border border-trait bg-white px-4 py-2.5 font-bold hover:border-bleu hover:text-bleu">Modifier le dossier</a>
+      </div>
+    </div>
+
+    <!-- Allergies : information de sécurité, mise en avant si présente -->
+    @if (aUneAllergie(p)) {
+      <div class="mt-6 flex items-start gap-3 rounded-lg border-l-4 border-annule bg-annule/5 px-4 py-3" role="note">
+        <svg aria-hidden="true" viewBox="0 0 20 20" class="mt-0.5 size-5 shrink-0 text-annule">
+          <path fill="currentColor" d="M10 2 1 18h18L10 2Zm-.8 6h1.6v5H9.2V8Zm0 6.5h1.6V16H9.2v-1.5Z" />
+        </svg>
+        <p><span class="font-bold text-annule">Allergie signalée :</span> {{ p.allergies }}</p>
+      </div>
+    } @else {
+      <p class="mt-6 text-slate-600">Aucune allergie connue.</p>
+    }
+
+    <p class="mt-10 text-lg">{{ resume() }}</p>
+
+    <div class="mt-6 grid gap-10 lg:grid-cols-2">
+      <!-- À venir -->
+      <section aria-labelledby="titre-a-venir">
+        <h2 id="titre-a-venir" class="mb-4 font-display text-2xl font-semibold">À venir</h2>
+        <ul class="divide-y divide-trait border-y border-trait">
+          @for (r of aVenir(); track r.id) {
+            <li class="flex items-start gap-4 py-4">
+              <div class="w-28 shrink-0">
+                <p class="font-display font-medium first-letter:uppercase">{{ dateCourte(r.date) }}</p>
+                <p class="font-display text-slate-500 tabular-nums">{{ r.heure }}</p>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p class="font-bold">{{ r.motif }}</p>
+                <p class="text-slate-600">{{ medecin(r.medecinId)?.nom ?? 'Médecin n° ' + r.medecinId }}</p>
+                <p class="mt-1 flex items-center gap-1.5 text-sm {{ statuts[r.statut].classe }}">
+                  <span class="size-2 rounded-full {{ statuts[r.statut].point }}"></span>{{ statuts[r.statut].libelle }}
+                </p>
+              </div>
+              <a class="shrink-0 rounded-md px-2 py-1 text-sm text-slate-600 hover:bg-white hover:text-encre"
+                 [routerLink]="['/rendez-vous', r.id, 'modifier']">Modifier</a>
+            </li>
+          } @empty {
+            <li class="py-6 text-slate-600">
+              Aucun rendez-vous à venir.
+              <a routerLink="/rendez-vous/nouveau" [queryParams]="{ patientId: p.id }" class="font-bold text-bleu hover:underline">En planifier un</a>
+            </li>
+          }
+        </ul>
+      </section>
+
+      <!-- Historique -->
+      <section aria-labelledby="titre-historique">
+        <h2 id="titre-historique" class="mb-4 font-display text-2xl font-semibold">Historique</h2>
+        <ul class="divide-y divide-trait border-y border-trait">
+          @for (r of historique(); track r.id) {
+            <li class="flex items-start gap-4 py-3 text-slate-700">
+              <div class="w-28 shrink-0">
+                <p class="font-display first-letter:uppercase">{{ dateCourte(r.date) }}</p>
+                <p class="font-display text-sm text-slate-500 tabular-nums">{{ r.heure }}</p>
+              </div>
+              <div class="min-w-0 flex-1">
+                <p [class.line-through]="r.statut === 'annule'">{{ r.motif }}</p>
+                <p class="text-sm text-slate-500">{{ medecin(r.medecinId)?.nom ?? 'Médecin n° ' + r.medecinId }}</p>
+              </div>
+              <span class="flex shrink-0 items-center gap-1.5 text-sm {{ statuts[r.statut].classe }}">
+                <span class="size-2 rounded-full {{ statuts[r.statut].point }}"></span>{{ statuts[r.statut].libelle }}
+              </span>
+            </li>
+          } @empty {
+            <li class="py-6 text-slate-600">Aucun rendez-vous passé.</li>
+          }
+        </ul>
+      </section>
+    </div>
+  }
+</main>
