@@ -1,0 +1,53 @@
+<div class="container mt-4">
+  <div class="d-flex justify-content-between align-items-center mb-3">
+    <h2>Médecins</h2>
+    <a class="btn btn-primary" routerLink="/medecins/nouveau">Nouveau médecin</a>
+  </div>
+
+  <div class="row mb-3">
+    <div class="col-md-6">
+      <input
+        class="form-control"
+        placeholder="Rechercher par nom"
+        [value]="recherche()"
+        (input)="recherche.set($any($event.target).value)"
+      />
+    </div>
+    <div class="col-md-4">
+      <select class="form-select" (change)="specialite.set($any($event.target).value)">
+        <option value="">Toutes les spécialités</option>
+        @for (s of specialites(); track s) {
+          <option [value]="s">{{ s }}</option>
+        }
+      </select>
+    </div>
+  </div>
+
+  <table class="table table-striped">
+    <thead>
+      <tr>
+        <th>Nom</th>
+        <th>Spécialité</th>
+        <th>Téléphone</th>
+        <th>Horaires</th>
+        <th></th>
+      </tr>
+    </thead>
+    <tbody>
+      @for (m of filtres(); track m.id) {
+        <tr>
+          <td>{{ m.nom }}</td>
+          <td>{{ m.specialite }}</td>
+          <td>{{ m.telephone }}</td>
+          <td>{{ m.horaireDebut }} - {{ m.horaireFin }}</td>
+          <td class="text-end">
+            <a class="btn btn-sm btn-outline-primary me-2" [routerLink]="['/medecins', m.id, 'modifier']">Modifier</a>
+            <button class="btn btn-sm btn-outline-danger" (click)="supprimer(m)">Supprimer</button>
+          </td>
+        </tr>
+      } @empty {
+        <tr><td colspan="5" class="text-center text-muted">Aucun médecin trouvé</td></tr>
+      }
+    </tbody>
+  </table>
+</div>

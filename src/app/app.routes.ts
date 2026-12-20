@@ -4,6 +4,8 @@ import { Login } from './features/auth/login/login';
 import { Register } from './features/auth/register/register';
 import { NotFound } from './shared/not-found/not-found';
 import { AccesRefuse } from './shared/acces-refuse/acces-refuse';
+import { authGuard } from './core/guards/auth-guard';
+import { roleGuard } from './core/guards/role-guard';
 
 export const routes: Routes = [
   // ===== Membre 1 : auth, médecins =====
@@ -11,6 +13,12 @@ export const routes: Routes = [
   { path: 'login', component: Login },
   { path: 'register', component: Register },
   { path: 'acces-refuse', component: AccesRefuse },
+  {
+    path: 'medecins',
+    canActivate: [roleGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./features/medecins/medecin-list/medecin-list').then(m => m.MedecinList),
+  },
 
   // ===== Membre 2 : Patients et Rendez-vous =====
   {
