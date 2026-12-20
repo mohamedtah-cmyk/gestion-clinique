@@ -29,10 +29,11 @@
                 "input": "public"
               }
             ],
-          "styles": [
-  "src/tailwind.css",
-  "src/styles.scss"
-]
+            "styles": [
+              "node_modules/bootstrap/dist/css/bootstrap.min.css",
+              "src/tailwind.css",
+              "src/styles.scss"
+            ]
           },
           "configurations": {
             "production": {
