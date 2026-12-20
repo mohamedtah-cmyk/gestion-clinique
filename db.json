@@ -31,6 +31,15 @@
       "telephone": "20123456",
       "horaireDebut": "09:00",
       "horaireFin": "17:00"
+    },
+    {
+      "nom": "med",
+      "specialite": "pediatrie",
+      "telephone": "26865685",
+      "horaireDebut": "09:00",
+      "horaireFin": "17:00",
+      "userId": 0,
+      "id": 2
     }
   ],
   "patients": [
