@@ -35,30 +35,41 @@ export const routes: Routes = [
   // ===== Membre 2 : Patients et Rendez-vous =====
   {
     path: 'patients',
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'medecin'] },
     loadComponent: () => import('./features/patients/patient-list/patient-list').then(m => m.PatientList),
   },
   {
     path: 'patients/nouveau',
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'medecin'] },
     loadComponent: () => import('./features/patients/patient-form/patient-form').then(m => m.PatientForm),
   },
   {
     path: 'patients/:id',
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'medecin'] },
     loadComponent: () => import('./features/patients/patient-detail/patient-detail').then(m => m.PatientDetail),
   },
   {
     path: 'patients/:id/modifier',
+    canActivate: [roleGuard],
+    data: { roles: ['admin', 'medecin'] },
     loadComponent: () => import('./features/patients/patient-form/patient-form').then(m => m.PatientForm),
   },
   {
     path: 'rendez-vous',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/rendez-vous/rdv-list/rdv-list').then(m => m.RdvList),
   },
   {
     path: 'rendez-vous/nouveau',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/rendez-vous/rdv-form/rdv-form').then(m => m.RdvForm),
   },
   {
     path: 'rendez-vous/:id/modifier',
+    canActivate: [authGuard],
     loadComponent: () => import('./features/rendez-vous/rdv-form/rdv-form').then(m => m.RdvForm),
   },
 
