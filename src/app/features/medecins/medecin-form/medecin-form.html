@@ -1,1 +1,47 @@
-<p>medecin-form works!</p>
+<div class="container mt-4" style="max-width: 560px">
+  <h2 class="mb-4">{{ id ? 'Modifier le médecin' : 'Nouveau médecin' }}</h2>
+
+  @if (erreur()) {
+    <div class="alert alert-danger">{{ erreur() }}</div>
+  }
+
+  <form [formGroup]="form" (ngSubmit)="onSubmit()">
+    <div class="mb-3">
+      <label class="form-label">Nom</label>
+      <input class="form-control" formControlName="nom" />
+      @if (form.controls.nom.touched && form.controls.nom.invalid) {
+        <small class="text-danger">3 caractères minimum</small>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Spécialité</label>
+      <input class="form-control" formControlName="specialite" />
+      @if (form.controls.specialite.touched && form.controls.specialite.invalid) {
+        <small class="text-danger">Spécialité obligatoire</small>
+      }
+    </div>
+
+    <div class="mb-3">
+      <label class="form-label">Téléphone</label>
+      <input class="form-control" formControlName="telephone" />
+      @if (form.controls.telephone.touched && form.controls.telephone.invalid) {
+        <small class="text-danger">8 chiffres obligatoires</small>
+      }
+    </div>
+
+    <div class="row mb-3">
+      <div class="col">
+        <label class="form-label">Début</label>
+        <input type="time" class="form-control" formControlName="horaireDebut" />
+      </div>
+      <div class="col">
+        <label class="form-label">Fin</label>
+        <input type="time" class="form-control" formControlName="horaireFin" />
+      </div>
+    </div>
+
+    <button class="btn btn-primary me-2" type="submit" [disabled]="form.invalid">Enregistrer</button>
+    <a class="btn btn-outline-secondary" routerLink="/medecins">Annuler</a>
+  </form>
+</div>

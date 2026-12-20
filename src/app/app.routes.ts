@@ -19,6 +19,18 @@ export const routes: Routes = [
     data: { roles: ['admin'] },
     loadComponent: () => import('./features/medecins/medecin-list/medecin-list').then(m => m.MedecinList),
   },
+  {
+    path: 'medecins/nouveau',
+    canActivate: [roleGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./features/medecins/medecin-form/medecin-form').then(m => m.MedecinForm),
+  },
+  {
+    path: 'medecins/:id/modifier',
+    canActivate: [roleGuard],
+    data: { roles: ['admin'] },
+    loadComponent: () => import('./features/medecins/medecin-form/medecin-form').then(m => m.MedecinForm),
+  },
 
   // ===== Membre 2 : Patients et Rendez-vous =====
   {
